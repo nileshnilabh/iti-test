@@ -1,1 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ITI Test</title>
 
+<!-- PDF LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{font-family:sans-serif;background:#f2f2f2;text-align:center}
+.box{background:white;padding:20px;margin:20px auto;width:90%;max-width:700px;border-radius:10px}
+button{padding:10px 20px;margin-top:10px}
+</style>
+
+</head>
+
+<body>
+
+<!-- START -->
+<div class="box" id="startBox">
+<h2>Start Test</h2>
+<input id="name" placeholder="Enter Name"><br><br>
+<input id="prn" placeholder="Enter PRN"><br><br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<!-- TEST -->
+<div class="box" id="testBox" style="display:none">
+<h3 id="timer"></h3>
+<h3 id="qText"></h3>
+<div id="options"></div>
+<button onclick="nextQuestion()">Next</button>
+</div>
+
+<!-- RESULT -->
+<div class="box" id="resultBox" style="display:none"></div>
+
+<script>
+
+// ================= QUESTIONS (Sample - Replace later) =================
+const questions = [
+
+{q:"Body के साथ cutting nozzle का angle क्या होता है?",options:["45°","60°","90°","120°"],answer:2},
+{q:"Soft soldering का melting temperature क्या है?",options:["350°C से नीचे","220°C से नीचे","420°C से ऊपर","500°C से ऊपर"],answer:0},
+{q:"Joint के root में जमा पहले run को क्या कहते हैं?",options:["Root run","Root face","Sealing run","Root penetration"],answer:0},
+{q:"Current किसे कहते हैं?",options:["Protons का प्रवाह","Electrons का प्रवाह","Neutrons का प्रवाह","Molecules का प्रवाह"],answer:1},
+{q:"Ammeter का उपयोग किसके लिए होता है?",options:["Current मापने के लिए","Voltage मापने के लिए","Pressure मापने के लिए","Resistance मापने के लिए"],answer:0},
+{q:"Ferrous metals साफ करने के लिए किस brush का उपयोग होता है?",options:["Mild steel","Stainless steel","Carbon steel","Low carbon steel"],answer:2},
+{q:"Non-ferrous metals साफ करने के लिए किस brush का उपयोग होता है?",options:["Mild steel","Carbon steel","Stainless steel","High carbon steel"],answer:2},
+{q:"Hydrochloric acid का उपयोग किस cleaning में होता है?",options:["Sand blasting","Chemical cleaning","Emery rubbing","Mechanical cleaning"],answer:1},
+{q:"Surface cleaning क्यों जरूरी है?",options:["Oil हटाने के लिए","Metal हटाने के लिए","Bead हटाने के लिए","Defect हटाने के लिए"],answer:0},
+{q:"Oxy-acetylene flame कितने प्रकार की होती है?",options:["2","3","4","5"],answer:1},
+{q:"सबसे आसान welding position कौन सी है?",options:["Flat","Vertical","Overhead","Horizontal"],answer:0},
+{q:"Flat position में electrode angle क्या होता है?",options:["50-70°","60-70°","70-80°","80-90°"],answer:2},
+{q:"5G pipe welding में क्या होता है?",options:["Pipe घुमाया जाता है","Pipe horizontal fix","45° fix","Pipe fix और vertical weld"],answer:3},
+{q:"GTAW में aluminium welding के लिए कौन सी polarity?",options:["Rectifier","Straight","AC","Reverse"],answer:2},
+{q:"Bare electrode में कौन सी polarity होती है?",options:["Straight","Reverse","AC","Rectifier"],answer:0},
+{q:"Deep penetration के लिए कौन सी arc?",options:["Long","Short","Medium","Too long"],answer:1},
+{q:"Humming sound किस arc में होती है?",options:["Long","Short","Normal","Too long"],answer:0},
+{q:"Popping sound किस arc में होती है?",options:["Long","Short","Normal","Too long"],answer:1},
+{q:"Welding cable लपेटने का उद्देश्य क्या है?",options:["Arc blow control","Speed control","Length control","Distortion control"],answer:0},
+{q:"Arc blow से free system कौन सा है?",options:["AC welding","DC reverse","DC straight","DC"],answer:0},
+{q:"छोटे metal particles को क्या कहते हैं?",options:["Porosity","Spatter","Stub end","Weld metal"],answer:1},
+{q:"Low current से कौन सा defect होता है?",options:["Porosity","Undercut","Lack of fusion","Excess penetration"],answer:2},
+{q:"Hairline crack का कारण क्या है?",options:["Fast cooling","Slow cooling","Long arc","Wrong electrode"],answer:0},
+{q:"Gas flame combination क्या है?",options:["LPG+Air","Acetylene+Air","Acetylene+Oxygen","Hydrogen+Oxygen"],answer:2},
+{q:"सबसे hottest point कौन सा है?",options:["Outer","Inner envelope","Normal","Inner cone"],answer:3},
+  {q:"Leak check किससे करते हैं?",options:["Salt water","Plain water","Soap water","Chemical"],answer:2},
+{q:"Oxidising flame कहाँ उपयोग होती है?",options:["Cast iron","Brass","Mild steel","Pipe"],answer:1},
+{q:"Gas cylinder किस material का बनता है?",options:["Forged steel","Nickel steel","Stainless steel","Solid drawn steel"],answer:3},
+{q:"Acetylene storage कैसे होता है?",options:["Solid","Gas","Semi liquid","Acetone में घुली गैस"],answer:3},
+{q:"Back fire control कैसे करते हैं?",options:["Oxygen valve बंद","Acetylene बंद","Oxygen पहले","Acetylene पहले"],answer:0},
+{q:"Rightward welding angle?",options:["30-40°","40-50°","50-60°","60-70°"],answer:0},
+{q:"Regulator में कितने gauge होते हैं?",options:["1","2","3","4"],answer:1},
+{q:"Cylinder connect करने का सही तरीका?",options:["Valve थोड़ा खोलकर बंद","लंबे समय खोलें","खोलने की जरूरत नहीं","कुछ मिनट खोलें"],answer:0},
+{q:"450°C filler किस process में?",options:["Brazing","Soldering","Arc","Gas"],answer:0},
+{q:"Dissimilar metals welding?",options:["Brazing","Seam","Spot","MIG"],answer:0},
+{q:"Double bevel angle?",options:["45°","35°","60°","20°"],answer:0},
+{q:"Calcium carbide का रंग?",options:["Red","Grey","Yellow","Black"],answer:1},
+{q:"Oxygen का symbol?",options:["O2","C2","H2O","C2H2"],answer:0},
+{q:"Acetone में कौन सी gas घुलती है?",options:["Oxygen","Nitrogen","Hydrogen","Acetylene"],answer:3},
+{q:"Combustion support कौन करता है?",options:["Oxygen","Acetylene","Hydrogen","CO2"],answer:0},
+
+// WCS
+{q:"Heat से melt होने की property?",options:["Conductivity","Malleability","Fusibility","Tenacity"],answer:2},
+{q:"कौन सा cast iron weld नहीं होता?",options:["Grey","White","Malleable","Nodular"],answer:1},
+{q:"Matter की मात्रा क्या कहलाती है?",options:["Density","Volume","Mass","Specific gravity"],answer:2},
+{q:"Mass per volume क्या है?",options:["Mass","Weight","Density","Volume"],answer:2},
+{q:"Heat की SI unit?",options:["Calorie","Joule","CHU","BTU"],answer:1},
+{q:"Water specific heat?",options:["4","3","2","1"],answer:3},
+{q:"Boiling point?",options:["0°C","32°C","100°C","212°C"],answer:2},
+{q:"Current की unit?",options:["Ampere","Volt","Ohm","Watt"],answer:0},
+{q:"Electron flow क्या कहलाता है?",options:["Voltage","Current","Resistance","Power"],answer:1},
+{q:"Square side (625 mm²)?",options:["15","20","25","30"],answer:2},
+  // Employability
+{q:"Good office etiquette क्या है?",options:["Formal dress","Late आना","Loud ringtone","कचरा फैलाना"],answer:0},
+{q:"Same sound different meaning शब्द?",options:["Homophone","Homograph","Diphthong","Syllable"],answer:0},
+{q:"English सीखने में क्या मदद करेगा?",options:["Dedication","Fear","Anger","Shyness"],answer:0},
+{q:"Question sentence में कौन सा punctuation?",options:["?","Comma",".","!"],answer:0},
+{q:"Capital letter कहाँ उपयोग होता है?",options:["Sentence start","Names","Places","All"],answer:3},
+{q:"Describing word कौन सा है?",options:["Eat","Repair","Hot","Soup"],answer:2},
+{q:"Thank you का reply?",options:["Thank you","You're welcome","Bye","How are you"],answer:1},
+{q:"Odd word चुनें?",options:["Please","Sorry","Paper","Thanks"],answer:2},
+{q:"Welder किसके साथ काम करता है?",options:["Nail polish","Robot","Welding tools","Laptop"],answer:2},
+{q:"Weather होगा ___ ?",options:["1","Warm","Blue","Urgent"],answer:1},
+{q:"'When' क्या दर्शाता है?",options:["Place","Thing","Person","Time"],answer:3},
+{q:"Rahul enjoys ___?",options:["Playing","Writing","Doing","Washing"],answer:0},
+{q:"Self awareness क्या है?",options:["Belief","Self awareness","Myth","Threat"],answer:1},
+{q:"Personal strengths क्या है?",options:["Strength","Weakness","Opportunity","Threat"],answer:0},
+{q:"Weakness क्या है?",options:["Strength","Weakness","Opportunity","Threat"],answer:1},
+{q:"Weakness example?",options:["Confidence","Lazy","Hardworking","Active"],answer:1},
+{q:"Goals कितने प्रकार के?",options:["Good/Bad","Long/Short","Rich/Poor","Fixed"],answer:1},
+{q:"Stress क्या है?",options:["Surprise","Delight","Joy","Frustration"],answer:3},
+{q:"Good stress क्या है?",options:["Stops goal","Doubt","No sleep issue","Illness"],answer:2},
+{q:"Stress buster नहीं है?",options:["सोचते रहना","सोना","Music","Gardening"],answer:0},
+{q:"Mindfulness क्या है?",options:["Ignore","Mind sharp","Present moment","Overthinking"],answer:2},
+{q:"Stress के बारे में सही?",options:["Manage","Control नहीं","Decrease नहीं","All"],answer:0},
+{q:"Problem solving सही statement?",options:["Only expert","Practice improves","Course जरूरी","Solution जरूरी नहीं"],answer:1},
+{q:"Decision लेते समय क्या देखें?",options:["Mood","Friends","Rules","Priority"],answer:3},
+{q:"SWOT full form?",options:["Special","Speak","Strong","Strength Weakness Opportunity Threat"],answer:3}
+
+];
+
+let current=0;
+let score=0;
+let answers=[];
+let time=60*60;
+
+// ================= TIMER =================
+function startTimer(){
+  const t=setInterval(()=>{
+    let m=Math.floor(time/60);
+    let s=time%60;
+
+    document.getElementById("timer").innerText=`Time: ${m}:${s<10?'0':''}${s}`;
+
+    time--;
+
+    if(time<=0){
+      clearInterval(t);
+      alert("Time up!");
+      showResult();
+    }
+  },1000);
+}
+
+// ================= START =================
+function startTest(){
+  const name=document.getElementById("name").value;
+  const prn=document.getElementById("prn").value;
+
+  if(!name || !prn){
+    alert("Name & PRN bharo");
+    return;
+  }
+
+  localStorage.setItem("name",name);
+  localStorage.setItem("prn",prn);
+
+  document.getElementById("startBox").style.display="none";
+  document.getElementById("testBox").style.display="block";
+
+  startTimer();
+  showQuestion();
+}
+
+// ================= SHOW =================
+function showQuestion(){
+  const q=questions[current];
+
+  document.getElementById("qText").innerText=(current+1)+". "+q.q;
+
+  let html="";
+  q.options.forEach((opt,i)=>{
+    html+=`<div><input type="radio" name="opt" value="${i}"> ${opt}</div>`;
+  });
+
+  document.getElementById("options").innerHTML=html;
+}
+
+// ================= NEXT =================
+function nextQuestion(){
+  const selected=document.querySelector('input[name="opt"]:checked');
+
+  if(!selected){
+    alert("Option select karo");
+    return;
+  }
+
+  const ans=Number(selected.value);
+  answers.push(ans);
+
+  if(ans===questions[current].answer){
+    score++;
+  }
+
+  current++;
+
+  if(current<questions.length){
+    showQuestion();
+  }else{
+    showResult();
+  }
+}
+
+// ================= RESULT =================
+function showResult(){
+
+  document.getElementById("testBox").style.display="none";
+
+  const name=localStorage.getItem("name");
+  const prn=localStorage.getItem("prn");
+
+  let review="<h3>Answer Review:</h3>";
+
+  questions.forEach((q,i)=>{
+    review+=`<p>${i+1}. ${q.q}<br>
+    Your: ${q.options[answers[i]]} | Correct: ${q.options[q.answer]}</p>`;
+  });
+
+  document.getElementById("resultBox").style.display="block";
+  document.getElementById("resultBox").innerHTML=`
+    <h2>Result</h2>
+    <p><b>Name:</b> ${name}</p>
+    <p><b>PRN:</b> ${prn}</p>
+    <p><b>Score:</b> ${score}/${questions.length}</p>
+    ${review}
+    <button onclick="downloadPDF()">Download PDF</button>
+  `;
+}
+
+// ================= PDF =================
+function downloadPDF(){
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const name = localStorage.getItem("name");
+  const prn = localStorage.getItem("prn");
+
+  doc.text("ITI Test Result",20,20);
+  doc.text(`Name: ${name}`,20,30);
+  doc.text(`PRN: ${prn}`,20,40);
+  doc.text(`Score: ${score}/${questions.length}`,20,50);
+
+  let y=60;
+
+  questions.forEach((q,i)=>{
+    let text = `${i+1}. ${q.q}
+Your: ${q.options[answers[i]]}
+Correct: ${q.options[q.answer]}`;
+
+    const lines = doc.splitTextToSize(text,170);
+    doc.text(lines,20,y);
+    y += lines.length*7;
+
+    if(y>280){
+      doc.addPage();
+      y=20;
+    }
+  });
+
+  doc.save("ITI_Result.pdf");
+}
+
+// ================= ANTI-CHEAT =================
+window.onbeforeunload = function(){
+  return "Test chal raha hai!";
+}
+
+</script>
+
+</body>
+  </html>
